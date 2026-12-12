@@ -20,19 +20,14 @@ window.BarrioApp.DATA = {
       label: 'Moncloa · Uni Campus',
       shortLabel: 'Moncloa',
       subtitle: 'Primary campus hub · 4 indie spots nearby',
-      metros: [
-        { name: 'M Moncloa', x: 24, y: 26 },
-        { name: 'M Argüelles', x: 74, y: 74 },
-        { name: 'M Islas Filipinas', x: 76, y: 20 }
-      ],
-      parks: [
-        { name: 'Parque del Oeste', x: 8, y: 44, w: 18, h: 36 }
-      ],
+      center: [40.4340, -3.7146],
+      zoom: 16,
+      userLoc: [40.4344, -3.7184],
       chains: [
-        { name: 'Starbucks', x: 32, y: 31 },
-        { name: 'Carrefour Express', x: 64, y: 65 },
-        { name: 'McDonald\'s', x: 21, y: 18 },
-        { name: 'El Corte Inglés', x: 79, y: 66 }
+        { name: 'Starbucks', lat: 40.4349, lng: -3.7180 },
+        { name: 'Carrefour Express', lat: 40.4330, lng: -3.7168 },
+        { name: 'McDonald\'s', lat: 40.4352, lng: -3.7191 },
+        { name: 'El Corte Inglés', lat: 40.4309, lng: -3.7155 }
       ]
     },
     {
@@ -40,18 +35,13 @@ window.BarrioApp.DATA = {
       label: 'Malasaña · Indie Quarter',
       shortLabel: 'Malasaña',
       subtitle: 'Backstreet boutiques & vinyl · 2 indie spots',
-      metros: [
-        { name: 'M Tribunal', x: 76, y: 24 },
-        { name: 'M San Bernardo', x: 22, y: 28 },
-        { name: 'M Noviciado', x: 28, y: 76 }
-      ],
-      parks: [
-        { name: 'Plaza del Dos de Mayo', x: 44, y: 44, w: 18, h: 14 }
-      ],
+      center: [40.4265, -3.7038],
+      zoom: 16,
+      userLoc: [40.4268, -3.7061],
       chains: [
-        { name: 'Zara', x: 70, y: 78 },
-        { name: 'Pull&Bear', x: 82, y: 72 },
-        { name: '100 Montaditos', x: 36, y: 22 }
+        { name: 'Zara', lat: 40.4242, lng: -3.7014 },
+        { name: 'Pull&Bear', lat: 40.4235, lng: -3.7018 },
+        { name: '100 Montaditos', lat: 40.4281, lng: -3.7058 }
       ]
     },
     {
@@ -59,16 +49,12 @@ window.BarrioApp.DATA = {
       label: 'Majadahonda · Home',
       shortLabel: 'Majadahonda',
       subtitle: 'Neighbourhood essentials & sports · 2 indie spots',
-      metros: [
-        { name: 'Cercanías', x: 18, y: 78 },
-        { name: 'Gran Vía', x: 52, y: 30 }
-      ],
-      parks: [
-        { name: 'Parque Colón', x: 22, y: 22, w: 22, h: 20 }
-      ],
+      center: [40.4726, -3.8710],
+      zoom: 16,
+      userLoc: [40.4730, -3.8732],
       chains: [
-        { name: 'Mercadona', x: 76, y: 26 },
-        { name: 'Decathlon City', x: 78, y: 74 }
+        { name: 'Mercadona', lat: 40.4742, lng: -3.8685 },
+        { name: 'Decathlon City', lat: 40.4706, lng: -3.8732 }
       ]
     },
     {
@@ -76,21 +62,14 @@ window.BarrioApp.DATA = {
       label: 'All Madrid Spots',
       shortLabel: 'All Spots',
       subtitle: '8 verified independent shops across campus & home',
-      metros: [
-        { name: 'M Moncloa', x: 18, y: 24 },
-        { name: 'M Tribunal', x: 74, y: 28 },
-        { name: 'M Argüelles', x: 34, y: 72 },
-        { name: 'Cercanías', x: 14, y: 82 }
-      ],
-      parks: [
-        { name: 'Parque del Oeste', x: 6, y: 42, w: 14, h: 28 },
-        { name: 'Pl. Dos de Mayo', x: 58, y: 36, w: 14, h: 12 }
-      ],
+      center: [40.4310, -3.7100],
+      zoom: 14,
+      userLoc: [40.4344, -3.7184],
       chains: [
-        { name: 'Starbucks', x: 24, y: 30 },
-        { name: 'Zara', x: 79, y: 66 },
-        { name: 'Carrefour Express', x: 45, y: 78 },
-        { name: 'El Corte Inglés', x: 82, y: 22 }
+        { name: 'Starbucks', lat: 40.4349, lng: -3.7180 },
+        { name: 'Zara', lat: 40.4242, lng: -3.7014 },
+        { name: 'Carrefour Express', lat: 40.4330, lng: -3.7168 },
+        { name: 'El Corte Inglés', lat: 40.4309, lng: -3.7155 }
       ]
     }
   ],
@@ -113,10 +92,8 @@ window.BarrioApp.DATA = {
       name: 'Bruma Coffee Lab',
       category: 'Coffee',
       zone: 'moncloa',
-      mapX: 38,
-      mapY: 36,
-      allMapX: 29,
-      allMapY: 28,
+      lat: 40.4335,
+      lng: -3.7118,
       pinColor: '#E05A3A',
       image: 'assets/shops/bruma-coffee.jpg',
       priceBracket: '€',
@@ -174,10 +151,8 @@ window.BarrioApp.DATA = {
       name: 'Librería Nube',
       category: 'Books',
       zone: 'moncloa',
-      mapX: 60,
-      mapY: 42,
-      allMapX: 43,
-      allMapY: 44,
+      lat: 40.4347,
+      lng: -3.7148,
       pinColor: '#8B5E83',
       image: 'assets/shops/libreria-nube.jpg',
       priceBracket: '€€',
@@ -235,10 +210,8 @@ window.BarrioApp.DATA = {
       name: 'La Miga Obradora',
       category: 'Bakery',
       zone: 'moncloa',
-      mapX: 46,
-      mapY: 66,
-      allMapX: 36,
-      allMapY: 61,
+      lat: 40.4322,
+      lng: -3.7138,
       pinColor: '#D97B29',
       image: 'assets/shops/la-miga-bakery.jpg',
       priceBracket: '€',
@@ -296,10 +269,8 @@ window.BarrioApp.DATA = {
       name: 'Papelería Trazo',
       category: 'Stationery',
       zone: 'moncloa',
-      mapX: 66,
-      mapY: 26,
-      allMapX: 48,
-      allMapY: 22,
+      lat: 40.4358,
+      lng: -3.7162,
       pinColor: '#3E8E7E',
       image: 'assets/shops/papeleria-trazo.jpg',
       priceBracket: '€',
@@ -357,10 +328,8 @@ window.BarrioApp.DATA = {
       name: 'Hilo Sur Vintage',
       category: 'Vintage',
       zone: 'malasana',
-      mapX: 34,
-      mapY: 38,
-      allMapX: 62,
-      allMapY: 32,
+      lat: 40.4272,
+      lng: -3.7024,
       pinColor: '#E05A3A',
       image: 'assets/shops/hilo-sur-vintage.jpg',
       priceBracket: '€€',
@@ -418,10 +387,8 @@ window.BarrioApp.DATA = {
       name: 'Aguja & Surco Records',
       category: 'Vinyl',
       zone: 'malasana',
-      mapX: 64,
-      mapY: 56,
-      allMapX: 74,
-      allMapY: 50,
+      lat: 40.4258,
+      lng: -3.7052,
       pinColor: '#8B5E83',
       image: 'assets/shops/aguja-surco-vinyl.jpg',
       priceBracket: '€€',
@@ -479,10 +446,8 @@ window.BarrioApp.DATA = {
       name: 'Taller Barro Vivo',
       category: 'Craft',
       zone: 'majadahonda',
-      mapX: 44,
-      mapY: 50,
-      allMapX: 16,
-      allMapY: 66,
+      lat: 40.4733,
+      lng: -3.8722,
       pinColor: '#B85C38',
       image: 'assets/shops/barro-vivo-ceramics.jpg',
       priceBracket: '€€',
@@ -540,10 +505,8 @@ window.BarrioApp.DATA = {
       name: 'Roda Run & Fuel',
       category: 'Sports',
       zone: 'majadahonda',
-      mapX: 66,
-      mapY: 42,
-      allMapX: 25,
-      allMapY: 82,
+      lat: 40.4718,
+      lng: -3.8698,
       pinColor: '#22A06B',
       image: 'assets/shops/roda-run-lab.jpg',
       priceBracket: '€€',

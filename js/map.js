@@ -1,14 +1,16 @@
 /* ==========================================================================
-   Barrio — Full-Bleed Explore Map & Airbnb-Style List Module
+   Barrio — Real Street-Level Madrid Map (Leaflet) & Airbnb-Style List
    ========================================================================== */
 window.BarrioApp = window.BarrioApp || {};
 
 window.BarrioApp.MapModule = (function () {
-  var panX = 0;
-  var panY = 0;
-  var isDragging = false;
-  var startX = 0;
-  var startY = 0;
+  var map = null;
+  var pinsLayer = null;
+  var chainsLayer = null;
+  var routeLayer = null;
+  var userLayer = null;
+  var lastZone = null;
+  var lastRouteKey = null;
 
   var SVG_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
   var SVG_LIST = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>';
@@ -16,6 +18,8 @@ window.BarrioApp.MapModule = (function () {
   var SVG_PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 
   function init() {
+    initLeaflet();
+
     var searchInput = document.getElementById('shop-search');
     if (searchInput) {
       searchInput.addEventListener('input', function (e) {
@@ -44,62 +48,119 @@ window.BarrioApp.MapModule = (function () {
       st.viewMode = st.viewMode === 'map' ? 'list' : 'map';
       st.selectedShopId = null;
       render();
+      if (st.viewMode === 'map') invalidateSize();
     });
 
     document.getElementById('btn-clear-route').addEventListener('click', function () {
       window.BarrioApp.clearActiveRoute();
     });
 
+    document.getElementById('btn-zoom-in').addEventListener('click', function () {
+      if (map) map.zoomIn();
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', function () {
+      if (map) map.zoomOut();
+    });
+
     document.getElementById('btn-recenter').addEventListener('click', function () {
-      resetTransform();
       window.BarrioApp.state.selectedShopId = null;
+      flyToActiveZone(true);
       render();
     });
 
-    setupPan();
+    window.addEventListener('resize', invalidateSize);
   }
 
-  function resetTransform() {
-    panX = 0;
-    panY = 0;
-    applyTransform();
+  function initLeaflet() {
+    var mapEl = document.getElementById('leaflet-map');
+    if (!mapEl) return;
+
+    if (typeof L === 'undefined') {
+      mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:#6D6763;font-size:13px;">Interactive map tiles require an active internet connection. Switch to List view below to browse all 8 shops.</div>';
+      return;
+    }
+
+    var st = window.BarrioApp.state;
+    var zoneObj = window.BarrioApp.DATA.zones.find(function (z) { return z.id === st.zone; }) || window.BarrioApp.DATA.zones[0];
+    lastZone = zoneObj.id;
+
+    map = L.map(mapEl, {
+      center: zoneObj.center,
+      zoom: zoneObj.zoom,
+      minZoom: 12,
+      maxZoom: 18,
+      zoomControl: false,
+      attributionControl: true,
+      inertia: true,
+      inertiaDeceleration: 2400,
+      tap: true
+    });
+
+    map.attributionControl.setPrefix(false);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap &copy; CARTO'
+    }).addTo(map);
+
+    chainsLayer = L.layerGroup().addTo(map);
+    routeLayer = L.layerGroup().addTo(map);
+    userLayer = L.layerGroup().addTo(map);
+    pinsLayer = L.layerGroup().addTo(map);
+
+    map.on('click', function () {
+      if (window.BarrioApp.state.selectedShopId) {
+        window.BarrioApp.state.selectedShopId = null;
+        render();
+      }
+    });
+
+    setTimeout(invalidateSize, 120);
   }
 
-  function applyTransform() {
-    var world = document.getElementById('map-world');
-    if (world) {
-      world.style.transform = 'translate(' + panX + 'px, ' + panY + 'px)';
+  function invalidateSize() {
+    if (map) {
+      setTimeout(function () {
+        map.invalidateSize({ animate: false });
+      }, 60);
     }
   }
 
-  function setupPan() {
-    var container = document.getElementById('map-container');
-    if (!container) return;
+  function flyToActiveZone(immediate) {
+    if (!map) return;
+    var st = window.BarrioApp.state;
+    var zoneObj = window.BarrioApp.DATA.zones.find(function (z) { return z.id === st.zone; }) || window.BarrioApp.DATA.zones[0];
 
-    container.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.indie-pin') || e.target.closest('.map-preview-sheet') || e.target.closest('.map-recenter-btn')) return;
-      isDragging = true;
-      startX = e.clientX - panX;
-      startY = e.clientY - panY;
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (!isDragging) return;
-      panX = Math.max(-70, Math.min(70, e.clientX - startX));
-      panY = Math.max(-70, Math.min(70, e.clientY - startY));
-      applyTransform();
-    });
-    window.addEventListener('pointerup', function () {
-      isDragging = false;
-    });
-
-    container.addEventListener('click', function (e) {
-      if (!e.target.closest('.indie-pin') && !e.target.closest('.map-preview-sheet') && !e.target.closest('.map-recenter-btn')) {
-        if (window.BarrioApp.state.selectedShopId) {
-          window.BarrioApp.state.selectedShopId = null;
-          render();
-        }
+    if (st.zone === 'all') {
+      var pts = window.BarrioApp.DATA.shops.map(function (s) { return [s.lat, s.lng]; });
+      if (pts.length) {
+        map.fitBounds(pts, {
+          paddingTopLeft: [28, 125],
+          paddingBottomRight: [28, 95],
+          maxZoom: 15,
+          animate: !immediate
+        });
+        return;
       }
-    });
+    }
+
+    if (immediate) {
+      map.setView(zoneObj.center, zoneObj.zoom, { animate: true });
+    } else {
+      map.flyTo(zoneObj.center, zoneObj.zoom, { duration: 0.65 });
+    }
+  }
+
+  function panToShopWithOffset(shop) {
+    if (!map || !shop) return;
+    var z = Math.max(map.getZoom(), 15);
+    var pt = map.project([shop.lat, shop.lng], z);
+    // Offset upward slightly in pixels so the bottom preview card never hides the pin
+    pt.y += 45;
+    var targetLatLng = map.unproject(pt, z);
+    map.panTo(targetLatLng, { animate: true, duration: 0.35 });
   }
 
   function getFilteredShops() {
@@ -128,13 +189,6 @@ window.BarrioApp.MapModule = (function () {
     });
   }
 
-  function getCoords(shop) {
-    if (window.BarrioApp.state.zone === 'all') {
-      return { x: shop.allMapX, y: shop.allMapY };
-    }
-    return { x: shop.mapX, y: shop.mapY };
-  }
-
   function render() {
     var app = window.BarrioApp;
     var st = app.state;
@@ -158,7 +212,6 @@ window.BarrioApp.MapModule = (function () {
         st.zone = opt.getAttribute('data-zone');
         st.selectedShopId = null;
         popover.classList.add('hidden');
-        resetTransform();
         render();
       });
     });
@@ -190,7 +243,6 @@ window.BarrioApp.MapModule = (function () {
     document.getElementById('map-container').classList.toggle('hidden', st.viewMode !== 'map');
     document.getElementById('list-container').classList.toggle('hidden', st.viewMode !== 'list');
 
-    // Floating View Toggle
     var viewToggleBtn = document.getElementById('btn-view-toggle');
     var showPreview = st.viewMode === 'map' && filtered.some(function (s) { return s.id === st.selectedShopId; });
     viewToggleBtn.classList.toggle('hidden', showPreview);
@@ -207,71 +259,100 @@ window.BarrioApp.MapModule = (function () {
   }
 
   function renderMapLayers(zoneObj, shops) {
+    if (!map) return;
     var st = window.BarrioApp.state;
 
-    document.getElementById('map-parks-layer').innerHTML = zoneObj.parks.map(function (p) {
-      return '<div class="map-park" style="left:' + p.x + '%;top:' + p.y + '%;width:' + p.w + '%;height:' + p.h + '%;">' + p.name + '</div>';
-    }).join('');
-
-    document.getElementById('map-chains-layer').innerHTML = zoneObj.chains.map(function (c) {
-      return '<div class="map-chain-marker" style="left:' + c.x + '%;top:' + c.y + '%;">' + c.name + '</div>';
-    }).join('');
-
-    document.getElementById('map-metros-layer').innerHTML = zoneObj.metros.map(function (m) {
-      return '<div class="map-metro-marker" style="left:' + m.x + '%;top:' + m.y + '%;">' + m.name + '</div>';
-    }).join('');
-
-    var routeSvg = document.getElementById('map-route-svg');
-    if (st.activeRoute && st.activeRoute.stops.length > 1) {
-      var pts = st.activeRoute.stops.map(function (id) {
-        var shop = window.BarrioApp.getShop(id);
-        if (!shop) return null;
-        var pt = getCoords(shop);
-        return pt.x + ',' + pt.y;
-      }).filter(Boolean).join(' ');
-      routeSvg.innerHTML = '<polyline points="' + pts + '" fill="none" stroke="#E05A3A" stroke-width="1.25" stroke-dasharray="2.2 1.6" stroke-linecap="round" stroke-linejoin="round" />';
-    } else {
-      routeSvg.innerHTML = '';
-    }
-
-    var pinsLayer = document.getElementById('map-pins-layer');
-    if (!shops.length) {
-      pinsLayer.innerHTML = '<div style="position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:14px 18px;border-radius:16px;font-size:12.5px;font-weight:600;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.12);pointer-events:auto;">No shops match this filter.<br><button type="button" id="btn-clear-filters-map" style="margin-top:6px;color:#E05A3A;font-weight:700;">Reset filters</button></div>';
-      var resetBtn = document.getElementById('btn-clear-filters-map');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          st.filter = 'all';
-          st.search = '';
-          document.getElementById('shop-search').value = '';
-          render();
-        });
+    // Fly smoothly if zone changed
+    if (lastZone !== st.zone) {
+      lastZone = st.zone;
+      if (!st.activeRoute) {
+        flyToActiveZone(false);
       }
-      return;
     }
 
-    pinsLayer.innerHTML = shops.map(function (s) {
-      var coords = getCoords(s);
+    // Muted commercial chains
+    chainsLayer.clearLayers();
+    zoneObj.chains.forEach(function (c) {
+      var icon = L.divIcon({
+        className: 'barrio-chain-icon',
+        html: '<div class="map-chain-marker">' + c.name + '</div>',
+        iconSize: [0, 0]
+      });
+      L.marker([c.lat, c.lng], { icon: icon, interactive: false }).addTo(chainsLayer);
+    });
+
+    // User GPS beacon
+    userLayer.clearLayers();
+    if (zoneObj.userLoc) {
+      var userIcon = L.divIcon({
+        className: 'barrio-user-icon',
+        html: '<div class="user-gps-beacon" title="Your location"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8]
+      });
+      L.marker(zoneObj.userLoc, { icon: userIcon, interactive: false, zIndexOffset: 200 }).addTo(userLayer);
+    }
+
+    // Route Polyline
+    routeLayer.clearLayers();
+    var routeKey = st.activeRoute ? st.activeRoute.stops.join(',') : null;
+    if (st.activeRoute && st.activeRoute.stops.length > 1) {
+      var routePts = st.activeRoute.stops.map(function (id) {
+        var shop = window.BarrioApp.getShop(id);
+        return shop ? [shop.lat, shop.lng] : null;
+      }).filter(Boolean);
+
+      if (routePts.length > 1) {
+        L.polyline(routePts, { color: '#FFFFFF', weight: 6, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(routeLayer);
+        L.polyline(routePts, { color: '#E05A3A', weight: 3.5, dashArray: '6 7', opacity: 0.96, lineCap: 'round', lineJoin: 'round' }).addTo(routeLayer);
+        if (lastRouteKey !== routeKey) {
+          lastRouteKey = routeKey;
+          map.fitBounds(routePts, {
+            paddingTopLeft: [34, 125],
+            paddingBottomRight: [34, 175],
+            maxZoom: 16
+          });
+        }
+      }
+    } else {
+      lastRouteKey = null;
+    }
+
+    // Vibrant Airbnb-style Indie Shop Markers
+    pinsLayer.clearLayers();
+    shops.forEach(function (s) {
       var isSelected = st.selectedShopId === s.id;
       var routeIdx = st.activeRoute ? st.activeRoute.stops.indexOf(s.id) : -1;
       var routeBadge = routeIdx !== -1 ? '<span class="pin-route-num">' + (routeIdx + 1) + '</span>' : '';
-      return (
-        '<button type="button" class="indie-pin ' + (isSelected ? 'selected' : '') + '" data-shop-id="' + s.id + '" style="left:' + coords.x + '%;top:' + coords.y + '%;">' +
+      var labelHtml =
+        '<div class="indie-pin-wrap ' + (isSelected ? 'selected' : '') + '">' +
           '<span class="pin-bubble">' +
             routeBadge +
             '<span class="pin-crowd-dot crowd-' + s.crowd + '"></span>' +
             '<span>' + s.name.split(' ')[0] + '</span>' +
             '<span class="pin-price">' + s.priceBracket + '</span>' +
           '</span>' +
-        '</button>'
-      );
-    }).join('');
+        '</div>';
 
-    pinsLayer.querySelectorAll('.indie-pin').forEach(function (pin) {
-      pin.addEventListener('click', function (e) {
-        e.stopPropagation();
-        st.selectedShopId = pin.getAttribute('data-shop-id');
+      var icon = L.divIcon({
+        className: 'barrio-pin-icon',
+        html: labelHtml,
+        iconSize: [0, 0]
+      });
+
+      var marker = L.marker([s.lat, s.lng], {
+        icon: icon,
+        zIndexOffset: isSelected ? 900 : 300
+      });
+
+      marker.on('click', function (e) {
+        L.DomEvent.stopPropagation(e);
+        st.selectedShopId = s.id;
+        panToShopWithOffset(s);
         render();
       });
+
+      marker.addTo(pinsLayer);
     });
   }
 
@@ -361,6 +442,7 @@ window.BarrioApp.MapModule = (function () {
 
   return {
     init: init,
-    render: render
+    render: render,
+    invalidateSize: invalidateSize
   };
 })();

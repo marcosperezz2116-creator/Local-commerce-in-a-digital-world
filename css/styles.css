@@ -46,10 +46,12 @@ html, body {
   color: var(--ink);
   background: linear-gradient(135deg, var(--backdrop-1) 0%, var(--backdrop-2) 100%);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
 }
 
 body {
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 button, input, select {
@@ -360,6 +362,7 @@ body.focus-mode .showcase-info {
   display: flex;
   flex-direction: column;
   background: var(--surface);
+  overscroll-behavior: none;
 }
 
 .home-indicator {
@@ -394,6 +397,8 @@ body.focus-mode .showcase-info {
   overflow-y: auto;
   scrollbar-width: none;
   padding: 16px 18px 28px;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .scroll-view::-webkit-scrollbar {
   display: none;
@@ -412,7 +417,7 @@ body.focus-mode .showcase-info {
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   padding: 2px 4px;
-  z-index: 25;
+  z-index: 600;
 }
 .nav-tab {
   display: flex;
@@ -439,7 +444,7 @@ body.focus-mode .showcase-info {
   top: 8px;
   left: 12px;
   right: 12px;
-  z-index: 16;
+  z-index: 520;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -572,93 +577,94 @@ body.focus-mode .showcase-info {
   align-items: center;
 }
 
-/* Full-Bleed Map Canvas */
+/* Full-Bleed Real Leaflet Map Canvas */
 .map-container {
   position: relative;
   flex: 1;
   overflow: hidden;
   background: #f2efe9;
-  cursor: grab;
   user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
 }
-.map-container:active { cursor: grabbing; }
-.map-world {
+.leaflet-map-canvas {
   position: absolute;
   inset: 0;
-  transform-origin: center center;
-  transition: transform 0.2s ease-out;
-}
-.map-svg {
   width: 100%;
   height: 100%;
-  display: block;
+  z-index: 1;
+  background: #f2efe9;
+  touch-action: none;
 }
-.map-parks-layer,
-.map-chains-layer,
-.map-metros-layer,
-.map-pins-layer,
-.map-route-svg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.leaflet-tile-pane {
+  filter: sepia(0.06) saturate(0.92) contrast(0.98);
 }
-.map-route-svg {
-  width: 100%;
-  height: 100%;
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(248, 247, 245, 0.72) !important;
+  color: var(--ink-muted) !important;
+  padding: 1px 6px !important;
+  border-top-right-radius: 6px;
+}
+.leaflet-control-attribution a {
+  color: var(--ink-secondary) !important;
 }
 
-.map-park {
-  position: absolute;
-  background: rgba(188, 219, 184, 0.38);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9.5px;
-  font-weight: 600;
-  color: #4f7a53;
-  text-align: center;
-  padding: 6px;
+.barrio-pin-icon,
+.barrio-chain-icon,
+.barrio-user-icon {
+  background: transparent;
+  border: none;
 }
 
 /* Ultra-subtle muted commercial chains (Apple Maps style) */
 .map-chain-marker {
-  position: absolute;
   transform: translate(-50%, -50%);
-  color: #a6a09a;
+  color: #9e9790;
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
-.map-metro-marker {
+/* Pulsing Blue User GPS Dot */
+.user-gps-beacon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+  position: relative;
+}
+.user-gps-beacon::after {
+  content: '';
   position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid var(--hairline);
-  color: var(--ink-secondary);
-  font-size: 9px;
-  font-weight: 700;
+  inset: -8px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.22);
+  animation: gpsPulse 2.2s infinite ease-out;
+}
+@keyframes gpsPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 
 /* Minimalist Airbnb-Style Price Pill Pins */
-.indie-pin {
-  position: absolute;
+.indie-pin-wrap {
+  display: inline-flex;
+  justify-content: center;
   transform: translate(-50%, -50%);
-  pointer-events: auto;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 4;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
 }
-.indie-pin:hover {
+.indie-pin-wrap:hover {
   transform: translate(-50%, -56%) scale(1.05);
-  z-index: 8;
 }
-.indie-pin.selected {
+.indie-pin-wrap.selected {
   transform: translate(-50%, -58%) scale(1.08);
-  z-index: 10;
 }
 .pin-bubble {
   display: inline-flex;
@@ -667,18 +673,19 @@ body.focus-mode .showcase-info {
   padding: 5px 10px;
   border-radius: var(--radius-pill);
   background: #ffffff;
-  border: 1px solid rgba(26, 23, 22, 0.08);
-  box-shadow: 0 3px 10px rgba(26, 23, 22, 0.14);
+  border: 1px solid rgba(26, 23, 22, 0.1);
+  box-shadow: 0 3px 10px rgba(26, 23, 22, 0.16);
+  font-family: var(--font-ui);
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
 }
-.indie-pin.selected .pin-bubble {
+.indie-pin-wrap.selected .pin-bubble {
   background: var(--ink);
   border-color: var(--ink);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(26, 23, 22, 0.24);
+  box-shadow: 0 6px 18px rgba(26, 23, 22, 0.28);
 }
 .pin-crowd-dot {
   width: 6px;
@@ -694,7 +701,7 @@ body.focus-mode .showcase-info {
   color: var(--ink-secondary);
   font-weight: 600;
 }
-.indie-pin.selected .pin-price {
+.indie-pin-wrap.selected .pin-price {
   color: rgba(255, 255, 255, 0.78);
 }
 .pin-route-num {
@@ -710,21 +717,52 @@ body.focus-mode .showcase-info {
   justify-content: center;
 }
 
-.map-recenter-btn {
+/* Apple-Maps-Style Zoom & Recenter Stack */
+.map-controls-stack {
   position: absolute;
-  right: 14px;
-  bottom: 18px;
+  right: 12px;
+  bottom: 70px;
+  z-index: 480;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.map-zoom-group {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.map-ctrl-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.map-ctrl-btn + .map-ctrl-btn {
+  border-top: 1px solid var(--hairline);
+}
+.map-ctrl-btn:active,
+.map-recenter-btn:active {
+  background: var(--surface);
+}
+.map-recenter-btn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-sm);
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 6;
 }
 
 /* Floating Map/List Switch */
@@ -733,7 +771,7 @@ body.focus-mode .showcase-info {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  z-index: 14;
+  z-index: 510;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -761,7 +799,7 @@ body.focus-mode .showcase-info {
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-float);
   padding: 12px;
-  z-index: 15;
+  z-index: 530;
   animation: slideUpSpring 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes slideUpSpring {
@@ -879,6 +917,8 @@ body.focus-mode .showcase-info {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .list-container::-webkit-scrollbar { display: none; }
 .shop-list-card {
@@ -1519,7 +1559,7 @@ body.focus-mode .showcase-info {
 .app-modal {
   position: absolute;
   inset: 0;
-  z-index: 40;
+  z-index: 700;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1538,6 +1578,8 @@ body.focus-mode .showcase-info {
   max-height: 94%;
   overflow-y: auto;
   scrollbar-width: none;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   animation: slideUpSpring 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .modal-sheet::-webkit-scrollbar { display: none; }
@@ -1723,7 +1765,7 @@ body.focus-mode .showcase-info {
   top: 14px;
   left: 16px;
   right: 16px;
-  z-index: 60;
+  z-index: 800;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1749,7 +1791,7 @@ body.focus-mode .showcase-info {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 55;
+  z-index: 780;
 }
 
 /* ==================== MOBILE FULLSCREEN ==================== */
@@ -1759,12 +1801,17 @@ body.focus-mode .showcase-info {
 }
 
 @media (max-width: 767px) {
-  body { background: var(--surface); }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--surface);
+  }
   .showcase-info,
   .exit-focus-pill,
   .status-bar,
   .home-indicator { display: none !important; }
-  .showcase-layout { padding: 0; min-height: 100dvh; display: block; }
+  .showcase-layout { padding: 0; height: 100dvh; min-height: 100dvh; display: block; }
   .phone-stage { width: 100%; height: 100dvh; }
   .phone-frame {
     width: 100%;

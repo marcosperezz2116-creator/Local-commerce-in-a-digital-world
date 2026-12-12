@@ -98,7 +98,10 @@
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
     });
 
-    if (tab === 'map') app.MapModule.render();
+    if (tab === 'map') {
+      app.MapModule.render();
+      app.MapModule.invalidateSize();
+    }
     if (tab === 'reels') {
       app.ReelsModule.render();
       app.ReelsModule.resumeCurrent();
@@ -290,10 +293,12 @@
     document.getElementById('btn-focus-mode').addEventListener('click', function () {
       document.body.classList.add('focus-mode');
       document.getElementById('btn-exit-focus').classList.remove('hidden');
+      app.MapModule.invalidateSize();
     });
     document.getElementById('btn-exit-focus').addEventListener('click', function () {
       document.body.classList.remove('focus-mode');
       document.getElementById('btn-exit-focus').classList.add('hidden');
+      app.MapModule.invalidateSize();
     });
 
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
