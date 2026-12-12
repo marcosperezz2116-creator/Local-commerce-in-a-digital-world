@@ -1,28 +1,23 @@
 /* ==========================================================================
-   Barrio — Core App Controller, State Persistence, Router & Showcase Bindings
+   Barrio — Core App Controller, State Persistence & Showcase Bindings
    ========================================================================== */
 (function () {
-  var STORAGE_KEY = 'barrio_proto_v1';
+  var STORAGE_KEY = 'barrio_proto_v2';
 
   var I18N = {
     en: {
-      brandSub: 'Hyper-Local Indie Discovery · Madrid',
-      campaignQuote: '“Stop walking past your own neighbourhood, see what is inside before you step inside.”',
-      showcaseDesc: 'Interactive mobile prototype built for young urban consumers (18–30) like <strong>Lucas, 22</strong>. Replaces sterile corporate directories with a map-first discovery feed, upfront transparent prices, live crowd status, and QR foot-traffic rewards—with zero e-commerce checkout.',
-      p1: '15s Unedited Reels',
-      p2: 'Upfront € Prices & Crowd',
-      p3: '3-Stop QR Passport',
-      p4: 'Social Route Blend',
-      demoControlsTitle: 'Interactive Demo Shortcuts',
-      focusView: 'Phone-Only View',
-      jumpMap: 'Explore Map',
-      jumpReels: '15s Reels Feed',
-      jumpQr: 'Scan Storefront QR',
-      jumpPass: '3-Stop Passport',
+      eyebrow: 'Local Commerce in a Digital World',
+      tagline: 'See what is inside your neighbourhood before you step inside.',
+      showcaseDesc: 'Interactive discovery prototype for young urban consumers (18–30). Replaces cold directories with a calm map-first feed, upfront prices, 15s unedited shop reels, and a 3-Stop QR Passport—with zero online checkout.',
+      quickJump: 'Jump to screen',
+      jumpMap: 'Explore',
+      jumpReels: 'Reels',
+      jumpPass: 'Passport',
       jumpBlend: 'Route Blend',
-      jumpMerchant: '5-Min Shop Setup',
-      resetDemo: 'Reset demo state (stamps & saves)',
-      teamLabel: 'Design Thinking Team',
+      jumpMerchant: 'Merchant Setup',
+      jumpQr: 'Scan Storefront QR',
+      focusView: 'Phone-only',
+      resetDemo: 'Reset demo',
       navExplore: 'Explore',
       navReels: 'Reels',
       navPass: 'Passport',
@@ -30,23 +25,18 @@
       navProfile: 'Profile'
     },
     es: {
-      brandSub: 'Descubrimiento Hiperlocal · Madrid',
-      campaignQuote: '“Deja de pasar de largo por tu barrio: mira qué hay dentro antes de cruzar la puerta.”',
-      showcaseDesc: 'Prototipo móvil interactivo diseñado para jóvenes urbanos (18–30) como <strong>Lucas, 22</strong>. Sustituye los directorios fríos por un mapa visual, precios claros por adelantado, aforo en vivo y pasaporte QR para fomentar visitas reales sin venta online.',
-      p1: 'Reels de 15s Sin Editar',
-      p2: 'Precios € y Aforo en Vivo',
-      p3: 'Pasaporte QR (3 Paradas)',
-      p4: 'Route Blend Social',
-      demoControlsTitle: 'Accesos Directos de Demo',
-      focusView: 'Solo Móvil',
-      jumpMap: 'Explorar Mapa',
-      jumpReels: 'Feed Reels 15s',
-      jumpQr: 'Escanear QR Escaparate',
-      jumpPass: 'Pasaporte 3 Paradas',
+      eyebrow: 'Comercio Local en un Mundo Digital',
+      tagline: 'Mira qué hay dentro de tu barrio antes de cruzar la puerta.',
+      showcaseDesc: 'Prototipo interactivo de descubrimiento para jóvenes urbanos (18–30). Sustituye directorios fríos por un mapa visual limpio, precios claros, reels de 15s sin editar y pasaporte QR de 3 paradas—sin venta online.',
+      quickJump: 'Ir a pantalla',
+      jumpMap: 'Explorar',
+      jumpReels: 'Reels',
+      jumpPass: 'Pasaporte',
       jumpBlend: 'Route Blend',
-      jumpMerchant: 'Alta Comercio 5 Min',
-      resetDemo: 'Reiniciar demo (sellos y guardados)',
-      teamLabel: 'Equipo Design Thinking',
+      jumpMerchant: 'Alta Comercio',
+      jumpQr: 'Escanear QR',
+      focusView: 'Solo móvil',
+      resetDemo: 'Reiniciar',
       navExplore: 'Explorar',
       navReels: 'Reels',
       navPass: 'Pasaporte',
@@ -62,7 +52,7 @@
       zone: 'moncloa',
       filter: 'all',
       search: '',
-      selectedShopId: 'bruma-coffee',
+      selectedShopId: null,
       savedIds: ['bruma-coffee', 'hilo-sur-vintage'],
       stamps: ['bruma-coffee'],
       redeemedRewardId: null,
@@ -78,8 +68,7 @@
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      var parsed = JSON.parse(raw);
-      return Object.assign(defaultState(), parsed);
+      return Object.assign(defaultState(), JSON.parse(raw));
     } catch (e) {
       return defaultState();
     }
@@ -91,9 +80,7 @@
   app.saveState = function () {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(app.state));
-    } catch (e) {
-      // Ignore storage quota / private mode issues
-    }
+    } catch (e) {}
   };
 
   app.getShop = function (id) {
@@ -144,10 +131,10 @@
     var shop = app.getShop(shopId);
     if (idx === -1) {
       app.state.savedIds.push(shopId);
-      app.showToast('Saved ' + (shop ? shop.name : 'shop') + ' to your wishlist ♥');
+      app.showToast('Saved ' + (shop ? shop.name : 'shop') + '.');
     } else {
       app.state.savedIds.splice(idx, 1);
-      app.showToast('Removed from saved spots');
+      app.showToast('Removed from saved spots.');
     }
     app.saveState();
   };
@@ -156,10 +143,10 @@
     var idx = app.state.rsvpEventIds.indexOf(eventId);
     if (idx === -1) {
       app.state.rsvpEventIds.push(eventId);
-      app.showToast('Spot reserved! Check Profile to view joined events.');
+      app.showToast('RSVP confirmed.');
     } else {
       app.state.rsvpEventIds.splice(idx, 1);
-      app.showToast('Event RSVP cancelled');
+      app.showToast('RSVP cancelled.');
     }
     app.saveState();
   };
@@ -177,7 +164,7 @@
     app.state.selectedShopId = stopIds[0] || null;
     app.state.activeRoute = { title: title, stops: stopIds };
     app.switchTab('map');
-    app.showToast('Walking route loaded: ' + title);
+    app.showToast('Route loaded: ' + title);
   };
 
   app.clearActiveRoute = function () {
@@ -192,7 +179,7 @@
     app.saveState();
     applyLanguage(app.state.lang);
     app.switchTab('map');
-    app.showToast('Demo state reset cleanly');
+    app.showToast('Demo state reset.');
   };
 
   app.showToast = function (msg) {
@@ -204,26 +191,26 @@
     container.appendChild(el);
     setTimeout(function () {
       if (el.parentNode) el.parentNode.removeChild(el);
-    }, 2800);
+    }, 2600);
   };
 
   app.fireConfetti = function () {
     var canvas = document.getElementById('confetti-canvas');
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
-    canvas.width = canvas.offsetWidth || 370;
+    canvas.width = canvas.offsetWidth || 374;
     canvas.height = canvas.offsetHeight || 740;
 
-    var colors = ['#E05A3A', '#F27D59', '#8B5E83', '#22A06B', '#E89B26'];
+    var colors = ['#E05A3A', '#1A1716', '#1F9D68', '#E09120'];
     var pieces = [];
-    for (var i = 0; i < 75; i++) {
+    for (var i = 0; i < 65; i++) {
       pieces.push({
         x: Math.random() * canvas.width,
         y: -15 - Math.random() * 140,
-        w: 6 + Math.random() * 5,
-        h: 8 + Math.random() * 6,
-        vy: 2.5 + Math.random() * 3.5,
-        vx: (Math.random() - 0.5) * 2.2,
+        w: 6 + Math.random() * 4,
+        h: 7 + Math.random() * 5,
+        vy: 2.5 + Math.random() * 3.4,
+        vx: (Math.random() - 0.5) * 2,
         rot: Math.random() * Math.PI,
         color: colors[i % colors.length]
       });
@@ -244,11 +231,8 @@
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       });
-      if (frame < 120) {
-        requestAnimationFrame(tick);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
+      if (frame < 110) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
     requestAnimationFrame(tick);
   };
@@ -267,14 +251,12 @@
   }
 
   function bindGlobalEvents() {
-    // Bottom nav
     document.querySelectorAll('.nav-tab').forEach(function (tabBtn) {
       tabBtn.addEventListener('click', function () {
         app.switchTab(tabBtn.getAttribute('data-tab'));
       });
     });
 
-    // Backdrop close on modals
     document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
       bd.addEventListener('click', function () {
         var targetId = bd.getAttribute('data-close');
@@ -283,7 +265,6 @@
       });
     });
 
-    // Desktop shortcut controls
     document.querySelectorAll('.demo-jump').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var jump = btn.getAttribute('data-jump');
@@ -293,6 +274,9 @@
         } else if (jump === 'merchant') {
           app.switchTab('profile');
           app.openMerchantModal();
+        } else if (jump === 'blend') {
+          app.switchTab('routes');
+          app.SocialModule.setSubTab('blend');
         } else {
           app.switchTab(jump);
         }
@@ -303,7 +287,6 @@
       app.resetDemo();
     });
 
-    // Focus mode toggle
     document.getElementById('btn-focus-mode').addEventListener('click', function () {
       document.body.classList.add('focus-mode');
       document.getElementById('btn-exit-focus').classList.remove('hidden');
@@ -313,7 +296,6 @@
       document.getElementById('btn-exit-focus').classList.add('hidden');
     });
 
-    // Language switch
     document.querySelectorAll('.lang-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         applyLanguage(btn.getAttribute('data-lang'));
