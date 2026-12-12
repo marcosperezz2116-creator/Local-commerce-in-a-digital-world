@@ -281,7 +281,7 @@ body.focus-mode .showcase-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: transparent;
+  background: var(--surface);
   flex-shrink: 0;
   z-index: 30;
   user-select: none;
@@ -597,7 +597,7 @@ body.focus-mode .showcase-info {
   touch-action: none;
 }
 .leaflet-tile-pane {
-  filter: sepia(0.06) saturate(0.92) contrast(0.98);
+  filter: saturate(0.88) brightness(1.02);
 }
 .leaflet-control-attribution {
   font-size: 9px !important;

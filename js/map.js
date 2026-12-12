@@ -99,10 +99,10 @@ window.BarrioApp.MapModule = (function () {
 
     map.attributionControl.setPrefix(false);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      maxNativeZoom: 18,
+      attribution: '&copy; Esri &copy; OpenStreetMap'
     }).addTo(map);
 
     chainsLayer = L.layerGroup().addTo(map);
@@ -329,7 +329,7 @@ window.BarrioApp.MapModule = (function () {
           '<span class="pin-bubble">' +
             routeBadge +
             '<span class="pin-crowd-dot crowd-' + s.crowd + '"></span>' +
-            '<span>' + s.name.split(' ')[0] + '</span>' +
+            '<span>' + (s.shortName || s.name.split(' ')[0]) + '</span>' +
             '<span class="pin-price">' + s.priceBracket + '</span>' +
           '</span>' +
         '</div>';
