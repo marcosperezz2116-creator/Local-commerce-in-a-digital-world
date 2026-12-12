@@ -13,9 +13,10 @@ window.BarrioApp.MapModule = (function () {
   var lastRouteKey = null;
 
   var SVG_CLOSE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  var SVG_LIST = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>';
+  var SVG_GRID = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
   var SVG_MAP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>';
   var SVG_PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  var SVG_HEART = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
 
   function init() {
     initLeaflet();
@@ -247,7 +248,7 @@ window.BarrioApp.MapModule = (function () {
     var showPreview = st.viewMode === 'map' && filtered.some(function (s) { return s.id === st.selectedShopId; });
     viewToggleBtn.classList.toggle('hidden', showPreview);
     viewToggleBtn.innerHTML = st.viewMode === 'map'
-      ? SVG_LIST + '<span>List (' + filtered.length + ')</span>'
+      ? SVG_GRID + '<span>Tiles (' + filtered.length + ')</span>'
       : SVG_MAP + '<span>Map</span>';
 
     if (st.viewMode === 'map') {
@@ -405,37 +406,43 @@ window.BarrioApp.MapModule = (function () {
   }
 
   function renderListView(shops) {
+    var app = window.BarrioApp;
     var listEl = document.getElementById('list-container');
     if (!shops.length) {
-      listEl.innerHTML = '<div class="surface-card" style="text-align:center;padding:24px;"><strong>No indie spots match this filter.</strong><p style="font-size:12.5px;color:#6D6763;margin:6px 0 0;">Try switching neighbourhood or clearing search.</p></div>';
+      listEl.innerHTML = '<div class="surface-card tile-empty" style="text-align:center;padding:24px;"><strong>No indie spots match this filter.</strong><p style="font-size:12.5px;color:#6D6763;margin:6px 0 0;">Try switching neighbourhood or clearing search.</p></div>';
       return;
     }
     listEl.innerHTML = shops.map(function (s) {
-      var crowdLabel = s.crowd.charAt(0).toUpperCase() + s.crowd.slice(1);
+      var isSaved = app.state.savedIds.indexOf(s.id) !== -1;
       return (
-        '<article class="shop-list-card" data-shop-id="' + s.id + '">' +
-          '<img src="' + s.image + '" alt="' + s.name + '" />' +
-          '<div class="shop-list-body">' +
-            '<div class="shop-list-head">' +
-              '<h4>' + s.name + '</h4>' +
-              '<span class="shop-list-price">' + s.priceBracket + ' · ' + s.avgSpend + '</span>' +
+        '<article class="shop-tile" data-shop-id="' + s.id + '">' +
+          '<div class="tile-media-wrap">' +
+            '<img src="' + s.image + '" alt="' + s.name + '" loading="lazy" />' +
+            '<div class="tile-top-row">' +
+              '<span class="tile-badge"><i class="pin-crowd-dot crowd-' + s.crowd + '"></i>' + s.priceBracket + '</span>' +
+              '<button type="button" class="tile-heart-btn ' + (isSaved ? 'saved' : '') + '" data-tile-save="' + s.id + '" aria-label="Save shop">' + SVG_HEART + '</button>' +
             '</div>' +
-            '<div class="shop-list-meta">' +
-              '<span>' + s.category + '</span>' +
-              '<span>·</span>' +
-              '<span style="display:inline-flex;align-items:center;gap:4px;"><i class="pin-crowd-dot crowd-' + s.crowd + '"></i>' + crowdLabel + '</span>' +
-              '<span>·</span>' +
-              '<span>' + s.walkTime + '</span>' +
-            '</div>' +
-            (s.studentDiscount ? '<div class="shop-list-perk">' + s.studentDiscount + '</div>' : '') +
+            (s.studentDiscount ? '<span class="tile-perk-pill">Student perk</span>' : '') +
+          '</div>' +
+          '<div class="tile-info">' +
+            '<h4 class="tile-title">' + s.name + '</h4>' +
+            '<p class="tile-meta">' + s.category + ' · ' + s.walkTime.replace(' walk', '') + ' · ' + s.avgSpend + '</p>' +
           '</div>' +
         '</article>'
       );
     }).join('');
 
-    listEl.querySelectorAll('.shop-list-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        window.BarrioApp.openShop(card.getAttribute('data-shop-id'));
+    listEl.querySelectorAll('.shop-tile').forEach(function (tile) {
+      tile.addEventListener('click', function () {
+        app.openShop(tile.getAttribute('data-shop-id'));
+      });
+    });
+
+    listEl.querySelectorAll('[data-tile-save]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        app.toggleSave(btn.getAttribute('data-tile-save'));
+        render();
       });
     });
   }

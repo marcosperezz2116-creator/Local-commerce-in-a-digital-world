@@ -393,6 +393,9 @@ body.focus-mode .showcase-info {
 .app-view.active {
   display: flex;
 }
+.scroll-view.active {
+  display: block;
+}
 .scroll-view {
   overflow-y: auto;
   scrollbar-width: none;
@@ -908,66 +911,119 @@ body.focus-mode .showcase-info {
   gap: 6px;
 }
 
-/* Spacious Airbnb-Style List View */
+/* 2-Column Visual Tile Grid (Airbnb / Pinterest Style) */
 .list-container {
   flex: 1;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: 108px 16px 76px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  padding: 112px 14px 86px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px 12px;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
 }
 .list-container::-webkit-scrollbar { display: none; }
-.shop-list-card {
-  background: #ffffff;
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  overflow: hidden;
+.tile-empty {
+  grid-column: 1 / -1;
+}
+.shop-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
   cursor: pointer;
+  min-width: 0;
+}
+.tile-media-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eae5de;
   box-shadow: var(--shadow-sm);
 }
-.shop-list-card img {
+.tile-media-wrap img {
   width: 100%;
-  height: 175px;
+  height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.25s ease;
 }
-.shop-list-body {
-  padding: 12px 14px 14px;
+.shop-tile:active .tile-media-wrap img {
+  transform: scale(0.98);
 }
-.shop-list-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-.shop-list-head h4 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 16.5px;
-}
-.shop-list-price {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.shop-list-meta {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--ink-secondary);
+.tile-top-row {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
 }
-.shop-list-perk {
-  margin-top: 6px;
-  font-size: 11.5px;
+.tile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.tile-heart-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(26, 23, 22, 0.42);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+.tile-heart-btn.saved {
+  background: var(--accent);
+}
+.tile-perk-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(26, 23, 22, 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 10px;
   font-weight: 600;
-  color: var(--accent);
+}
+.tile-info {
+  padding: 0 2px;
+}
+.tile-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-meta {
+  margin: 3px 0 0;
+  font-size: 11.2px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==================== VIEW 2: CLEAN 15s REELS ==================== */
