@@ -22,9 +22,48 @@ window.BarrioApp.MapModule = (function () {
     initLeaflet();
 
     var searchInput = document.getElementById('shop-search');
+    var clearSearchBtn = document.getElementById('btn-clear-search');
+
     if (searchInput) {
       searchInput.addEventListener('input', function (e) {
-        window.BarrioApp.state.search = e.target.value.trim().toLowerCase();
+        var raw = e.target.value.trim();
+        var val = raw.toLowerCase();
+        var st = window.BarrioApp.state;
+
+        if (clearSearchBtn) {
+          clearSearchBtn.classList.toggle('hidden', raw.length === 0);
+        }
+
+        if (/^\d{5}$/.test(raw)) {
+          var matchedZone = window.BarrioApp.DATA.zones.find(function (z) {
+            return z.postalCodes && z.postalCodes.indexOf(raw) !== -1;
+          });
+          st.activePostalCode = raw;
+          st.search = '';
+          st.selectedShopId = null;
+          if (matchedZone) {
+            st.zone = matchedZone.id;
+            window.BarrioApp.showToast('Showing indie spots in ' + raw + ' · ' + matchedZone.shortLabel);
+          } else {
+            st.zone = 'all';
+            window.BarrioApp.showToast('Showing closest indie spots near ' + raw);
+          }
+          render();
+          return;
+        }
+
+        if (!raw) st.activePostalCode = null;
+        st.search = val;
+        render();
+      });
+    }
+
+    if (clearSearchBtn && searchInput) {
+      clearSearchBtn.addEventListener('click', function () {
+        searchInput.value = '';
+        window.BarrioApp.state.search = '';
+        window.BarrioApp.state.activePostalCode = null;
+        clearSearchBtn.classList.add('hidden');
         render();
       });
     }
@@ -180,7 +219,7 @@ window.BarrioApp.MapModule = (function () {
       }
       if (st.search) {
         var hay = [
-          s.name, s.category, s.address, s.landmark,
+          s.name, s.category, s.address, s.landmark, s.postalCode || '',
           s.moodTags.join(' '),
           s.featuredProducts.map(function (p) { return p.name + ' ' + p.price; }).join(' ')
         ].join(' ').toLowerCase();
@@ -195,22 +234,24 @@ window.BarrioApp.MapModule = (function () {
     var st = app.state;
     var zoneObj = app.DATA.zones.find(function (z) { return z.id === st.zone; }) || app.DATA.zones[0];
 
-    document.getElementById('current-zone-label').textContent = zoneObj.shortLabel;
+    document.getElementById('current-zone-label').textContent = st.activePostalCode || zoneObj.shortLabel;
 
     // Zone dropdown popover
     var popover = document.getElementById('zone-popover');
     popover.innerHTML = app.DATA.zones.map(function (z) {
       var active = z.id === st.zone;
+      var cpTag = z.postalCode ? '<span class="zone-cp-tag">' + z.postalCode + '</span>' : '';
       return (
         '<button type="button" class="zone-option ' + (active ? 'active' : '') + '" data-zone="' + z.id + '">' +
           '<span>' + z.label + '</span>' +
-          (active ? '<span>✓</span>' : '') +
+          (active ? '<span>✓</span>' : cpTag) +
         '</button>'
       );
     }).join('');
     popover.querySelectorAll('.zone-option').forEach(function (opt) {
       opt.addEventListener('click', function () {
         st.zone = opt.getAttribute('data-zone');
+        st.activePostalCode = null;
         st.selectedShopId = null;
         popover.classList.add('hidden');
         render();
@@ -412,10 +453,11 @@ window.BarrioApp.MapModule = (function () {
       listEl.innerHTML = '<div class="surface-card tile-empty" style="text-align:center;padding:24px;"><strong>No indie spots match this filter.</strong><p style="font-size:12.5px;color:#6D6763;margin:6px 0 0;">Try switching neighbourhood or clearing search.</p></div>';
       return;
     }
-    listEl.innerHTML = shops.map(function (s) {
+    listEl.innerHTML = shops.map(function (s, idx) {
       var isSaved = app.state.savedIds.indexOf(s.id) !== -1;
+      var stagger = Math.min(idx, 5);
       return (
-        '<article class="shop-tile" data-shop-id="' + s.id + '">' +
+        '<article class="shop-tile" data-shop-id="' + s.id + '" style="--tile-i:' + stagger + ';">' +
           '<div class="tile-media-wrap">' +
             '<img src="' + s.image + '" alt="' + s.name + '" loading="lazy" />' +
             '<div class="tile-top-row">' +

@@ -31,6 +31,7 @@
   --shadow-sm: 0 2px 10px rgba(26, 23, 22, 0.06);
   --shadow-md: 0 8px 26px rgba(26, 23, 22, 0.11);
   --shadow-float: 0 12px 34px rgba(26, 23, 22, 0.16);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *, *::before, *::after {
@@ -393,6 +394,13 @@ body.focus-mode .showcase-info {
 .app-view.active {
   display: flex;
 }
+.app-view.active:not(#view-map) {
+  animation: viewEnter 0.2s var(--ease-out);
+}
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .scroll-view.active {
   display: block;
 }
@@ -432,13 +440,20 @@ body.focus-mode .showcase-info {
   font-weight: 600;
   color: var(--ink-muted);
   height: 100%;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, transform 0.12s ease;
+}
+.nav-tab:active {
+  transform: scale(0.94);
+}
+.nav-tab svg {
+  transition: transform 0.18s var(--ease-out);
 }
 .nav-tab.active {
   color: var(--accent);
 }
 .nav-tab.active svg {
   stroke-width: 2.1;
+  transform: translateY(-1px);
 }
 
 /* ==================== VIEW 1: AIRBNB / APPLE MAPS EXPLORE ==================== */
@@ -483,6 +498,21 @@ body.focus-mode .showcase-info {
 .floating-search-pill input::placeholder {
   color: var(--ink-muted);
 }
+.search-clear-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ece8e3;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.search-clear-btn:active {
+  transform: scale(0.9);
+}
 .pill-divider {
   width: 1px;
   height: 20px;
@@ -503,7 +533,7 @@ body.focus-mode .showcase-info {
 .zone-popover {
   pointer-events: auto;
   align-self: flex-end;
-  width: 205px;
+  width: 222px;
   background: #ffffff;
   border: 1px solid var(--hairline);
   border-radius: 16px;
@@ -512,6 +542,17 @@ body.focus-mode .showcase-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  transform-origin: top right;
+  animation: popoverIn 0.16s var(--ease-out);
+}
+@keyframes popoverIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.zone-cp-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 .zone-option {
   display: flex;
@@ -879,9 +920,10 @@ body.focus-mode .showcase-info {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 .btn-soft:hover { background: #e8e3dd; }
+.btn-soft:active { transform: scale(0.96); }
 
 .btn-primary {
   padding: 9px 14px;
@@ -894,9 +936,10 @@ body.focus-mode .showcase-info {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 .btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.96); }
 
 .btn-dark {
   padding: 9px 14px;
@@ -909,7 +952,9 @@ body.focus-mode .showcase-info {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
 }
+.btn-dark:active { transform: scale(0.96); }
 
 /* 2-Column Visual Tile Grid (Airbnb / Pinterest Style) */
 .list-container {
@@ -934,6 +979,12 @@ body.focus-mode .showcase-info {
   gap: 7px;
   cursor: pointer;
   min-width: 0;
+  animation: tileIn 0.24s var(--ease-out) both;
+  animation-delay: calc(var(--tile-i, 0) * 28ms);
+}
+@keyframes tileIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .tile-media-wrap {
   position: relative;
@@ -986,10 +1037,22 @@ body.focus-mode .showcase-info {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.tile-heart-btn:active {
+  transform: scale(0.88);
 }
 .tile-heart-btn.saved {
   background: var(--accent);
+}
+.tile-heart-btn.saved svg,
+.reel-rail-btn.saved .rail-circle {
+  animation: heartPop 0.26s var(--ease-out);
+}
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); }
+  100% { transform: scale(1); }
 }
 .tile-perk-pill {
   position: absolute;
@@ -1625,6 +1688,11 @@ body.focus-mode .showcase-info {
   inset: 0;
   background: rgba(20, 17, 16, 0.48);
   backdrop-filter: blur(3px);
+  animation: fadeIn 0.18s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .modal-sheet {
   position: relative;
@@ -1636,7 +1704,7 @@ body.focus-mode .showcase-info {
   scrollbar-width: none;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  animation: slideUpSpring 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: slideUpSpring 0.26s var(--ease-out);
 }
 .modal-sheet::-webkit-scrollbar { display: none; }
 .full-sheet { height: 95%; }
@@ -1854,6 +1922,14 @@ body.focus-mode .showcase-info {
 @media (max-width: 900px) {
   .showcase-layout { gap: 28px; padding: 20px; }
   .brand-title { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 767px) {

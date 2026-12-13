@@ -18,6 +18,7 @@
       jumpQr: 'Scan Storefront QR',
       focusView: 'Phone-only',
       resetDemo: 'Reset demo',
+      searchPlaceholder: 'Postal code (28015) or shop...',
       navExplore: 'Explore',
       navReels: 'Reels',
       navPass: 'Passport',
@@ -37,6 +38,7 @@
       jumpQr: 'Escanear QR',
       focusView: 'Solo móvil',
       resetDemo: 'Reiniciar',
+      searchPlaceholder: 'Código postal (28015) o tienda...',
       navExplore: 'Explorar',
       navReels: 'Reels',
       navPass: 'Pasaporte',
@@ -50,6 +52,7 @@
       tab: 'map',
       viewMode: 'map',
       zone: 'moncloa',
+      activePostalCode: null,
       filter: 'all',
       search: '',
       selectedShopId: null,
@@ -251,6 +254,10 @@
     document.querySelectorAll('.lang-btn').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-lang') === lang);
     });
+    var searchEl = document.getElementById('shop-search');
+    if (searchEl && dict.searchPlaceholder) {
+      searchEl.placeholder = dict.searchPlaceholder;
+    }
   }
 
   function bindGlobalEvents() {
